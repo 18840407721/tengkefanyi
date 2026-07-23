@@ -4,604 +4,351 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>多维表格翻译插件</title>
+  <script src="https://lf1-cdn-tos.bytegoofy.com/obj/approval-web/larksuite/bitable-js-sdk/1.6.0/index.js"></script>
   <style>
     :root {
-      --bg: #ffffff;
-      --bg-secondary: #f5f6f7;
-      --border: #dee0e3;
-      --text-primary: #1f2329;
-      --text-secondary: #646a73;
-      --text-tertiary: #8f959e;
-      --brand: #3370ff;
-      --brand-hover: #2860e1;
-      --brand-light: #e8f0fe;
-      --danger: #f54a45;
-      --success: #34b368;
-      --radius: 8px;
-      --shadow: 0 1px 3px rgba(0,0,0,0.06);
+      --bg: #ffffff; --bg-secondary: #f5f6f7; --border: #dee0e3;
+      --text-primary: #1f2329; --text-secondary: #646a73; --text-tertiary: #8f959e;
+      --brand: #3370ff; --brand-hover: #2860e1; --brand-light: #e8f0fe;
+      --danger: #f54a45; --success: #34b368; --radius: 8px;
     }
-
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
-      font-size: 14px;
-      color: var(--text-primary);
-      background: var(--bg);
-      line-height: 1.5;
-      padding: 16px;
-      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13px; color: var(--text-primary); background: var(--bg);
+      line-height: 1.5; padding: 12px; min-height: 100vh;
     }
+    .plugin-header { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .plugin-header h2 { font-size: 16px; font-weight: 600; }
 
-    .plugin-header {
-      margin-bottom: 20px;
-    }
-    .plugin-header h2 {
-      font-size: 18px;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-    .plugin-header p {
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
-
-    /* ── 配置区 ── */
-    .config-section {
-      background: var(--bg-secondary);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .config-section h3 {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 12px;
-    }
-
-    .field-group {
-      margin-bottom: 14px;
-    }
+    .config-section { background: var(--bg-secondary); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; }
+    .field-group { margin-bottom: 10px; }
     .field-group:last-child { margin-bottom: 0; }
-    .field-group label {
-      display: block;
-      font-size: 13px;
-      font-weight: 500;
-      margin-bottom: 6px;
-      color: var(--text-primary);
-    }
-
-    select, .field-list {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 13px;
-      color: var(--text-primary);
-      background: var(--bg);
-      outline: none;
-      transition: border-color 0.2s;
+    .field-group label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 4px; color: var(--text-secondary); }
+    select {
+      width: 100%; padding: 6px 8px; border: 1px solid var(--border);
+      border-radius: 6px; font-size: 12px; background: var(--bg); outline: none;
     }
     select:focus { border-color: var(--brand); }
 
-    /* 字段多选 */
     .field-list {
-      padding: 4px 0;
-      max-height: 140px;
-      overflow-y: auto;
+      border: 1px solid var(--border); border-radius: 6px; background: var(--bg);
+      max-height: 140px; overflow-y: auto;
     }
     .field-item {
-      display: flex;
-      align-items: center;
-      padding: 6px 10px;
-      cursor: pointer;
-      font-size: 13px;
-      transition: background 0.15s;
-      border-radius: 4px;
-      margin: 0 4px;
+      display: flex; align-items: center; padding: 5px 8px; cursor: pointer;
+      font-size: 12px; border-bottom: 1px solid var(--bg-secondary);
     }
+    .field-item:last-child { border-bottom: none; }
     .field-item:hover { background: var(--brand-light); }
     .field-item.selected { background: var(--brand-light); }
-    .field-item input[type="checkbox"] {
-      width: 14px; height: 14px;
-      margin-right: 8px;
-      accent-color: var(--brand);
-      flex-shrink: 0;
-    }
-    .field-name { flex: 1; }
-    .field-type {
-      font-size: 11px;
-      color: var(--text-tertiary);
-      background: var(--bg);
-      padding: 1px 6px;
-      border-radius: 3px;
-      border: 1px solid var(--border);
-    }
+    .field-item input[type="checkbox"] { width: 13px; height: 13px; margin-right: 6px; accent-color: var(--brand); flex-shrink: 0; }
+    .field-name { flex: 1; font-size: 12px; }
 
-    /* 开关 */
-    .switch-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .switch-label {
-      font-size: 13px;
-      font-weight: 500;
-    }
-    .switch-desc {
-      font-size: 11px;
-      color: var(--text-tertiary);
-      display: block;
-      margin-top: 2px;
-    }
-    .switch {
-      position: relative;
-      width: 40px; height: 22px;
-      flex-shrink: 0;
-    }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; }
+    .switch-label { font-size: 12px; font-weight: 500; }
+    .switch { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
-    .switch .slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background: var(--border);
-      border-radius: 22px;
-      transition: background 0.2s;
-    }
-    .switch .slider::before {
-      content: "";
-      position: absolute;
-      width: 16px; height: 16px;
-      left: 3px; top: 3px;
-      background: #fff;
-      border-radius: 50%;
-      transition: transform 0.2s;
-    }
+    .switch .slider { position: absolute; cursor: pointer; inset: 0; background: var(--border); border-radius: 20px; transition: background 0.2s; }
+    .switch .slider::before { content: ""; position: absolute; width: 14px; height: 14px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
     .switch input:checked + .slider { background: var(--brand); }
-    .switch input:checked + .slider::before { transform: translateX(18px); }
+    .switch input:checked + .slider::before { transform: translateX(16px); }
 
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 20px;
-      font-size: 13px;
-      font-weight: 500;
-      border-radius: 6px;
-      cursor: pointer;
-      border: none;
-      transition: all 0.15s;
-      outline: none;
+      width: 100%; padding: 8px 0; font-size: 13px; font-weight: 500;
+      border-radius: 6px; cursor: pointer; border: none; outline: none; margin-top: 10px;
     }
-    .btn-primary {
-      background: var(--brand);
-      color: #fff;
-      width: 100%;
-    }
+    .btn-primary { background: var(--brand); color: #fff; }
     .btn-primary:hover { background: var(--brand-hover); }
-    .btn-primary:disabled {
-      background: #c4c7cc;
-      cursor: not-allowed;
-    }
+    .btn-primary:disabled { background: #c4c7cc; cursor: not-allowed; }
 
-    .btn-row {
-      margin-top: 16px;
-    }
+    .result-section { margin-top: 8px; }
+    .result-header { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .result-count { font-size: 11px; color: var(--text-tertiary); }
 
-    /* ── 结果区 ── */
-    .result-section {
-      margin-top: 4px;
-    }
-    .result-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-    .result-header h3 {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .result-count {
-      font-size: 12px;
-      color: var(--text-tertiary);
-    }
-
-    .result-table-wrap {
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      max-height: 320px;
-      overflow-y: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
+    .result-table-wrap { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; max-height: 260px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
     thead { position: sticky; top: 0; z-index: 1; }
-    th {
-      background: var(--bg-secondary);
-      padding: 8px 10px;
-      text-align: left;
-      font-weight: 600;
-      color: var(--text-secondary);
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    td {
-      padding: 8px 10px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-      max-width: 240px;
-    }
+    th { background: var(--bg-secondary); padding: 6px 8px; text-align: left; font-weight: 600; color: var(--text-secondary); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; max-width: 180px; word-break: break-all; }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: var(--bg-secondary); }
+    .cell-done { background: #e6f7e9; border-radius: 3px; padding: 1px 4px; display: inline-block; }
+    .cell-fail { color: var(--danger); }
 
-    .col-original { color: var(--text-primary); }
-    .col-translated {
-      color: var(--brand);
-      background: var(--brand-light);
-      border-radius: 3px;
-      padding: 2px 6px;
-      display: inline-block;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--text-tertiary);
-    }
-    .empty-state .icon { font-size: 32px; margin-bottom: 8px; }
-
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 10px;
-      font-size: 11px;
-      font-weight: 500;
-    }
-    .status-done { background: #e6f7e9; color: var(--success); }
-    .status-pending { background: #fff5e6; color: #f5a623; }
+    .progress-bar { height: 4px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; display: none; }
+    .progress-fill { height: 100%; background: var(--brand); border-radius: 2px; transition: width 0.3s; width: 0%; }
 
     .toast {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 8px 16px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 500;
-      color: #fff;
-      z-index: 1000;
-      animation: toastIn 0.25s ease;
+      position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+      padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 500;
+      color: #fff; z-index: 1000; animation: toastIn 0.2s ease;
     }
     .toast-success { background: var(--success); }
     .toast-error { background: var(--danger); }
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateX(-50%) translateY(-8px); }
-      to   { opacity: 1; transform: translateX(-50%) translateY(0); }
-    }
+    .toast-info { background: var(--brand); }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(-6px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+    .loading { text-align: center; padding: 30px; color: var(--text-tertiary); }
+    .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--brand); border-radius: 50%; animation: spin 0.6s linear infinite; margin-bottom: 6px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .inline-hint { font-size: 10px; color: var(--text-tertiary); margin-left: 4px; }
   </style>
 </head>
 <body>
 
-<div class="plugin-header">
-  <h2>多维表格 · 文本翻译</h2>
-  <p>选择字段，一键批量翻译</p>
-</div>
-
-<div class="config-section">
-  <h3>翻译配置</h3>
-
-  <!-- 1. 选择字段 -->
-  <div class="field-group">
-    <label>1. 选择需要翻译的字段</label>
-    <div class="field-list" id="fieldList">
-      <!-- 动态渲染 -->
-    </div>
-  </div>
-
-  <!-- 2. 选择语言 -->
-  <div class="field-group">
-    <label>2. 翻译后的语言</label>
-    <select id="targetLang">
-      <option value="en">English（英文）</option>
-      <option value="zh">简体中文</option>
-      <option value="ja">日本語（日文）</option>
-      <option value="ko">한국어（韩文）</option>
-      <option value="fr">Français（法文）</option>
-      <option value="de">Deutsch（德文）</option>
-      <option value="es">Español（西班牙文）</option>
-      <option value="ru">Русский（俄文）</option>
-      <option value="pt">Português（葡萄牙文）</option>
-      <option value="ar">العربية（阿拉伯文）</option>
-    </select>
-  </div>
-
-  <!-- 3. 自动更新 -->
-  <div class="field-group">
-    <div class="switch-row">
-      <div>
-        <span class="switch-label">3. 是否自动更新</span>
-        <span class="switch-desc">原文修改后自动重新翻译</span>
-      </div>
-      <label class="switch">
-        <input type="checkbox" id="autoUpdate">
-        <span class="slider"></span>
-      </label>
-    </div>
-  </div>
-
-  <div class="btn-row">
-    <button class="btn btn-primary" id="btnTranslate" disabled>执行翻译</button>
-  </div>
-</div>
-
-<div class="result-section" id="resultSection" style="display:none;">
-  <div class="result-header">
-    <h3>翻译结果</h3>
-    <span class="result-count" id="resultCount"></span>
-  </div>
-  <div class="result-table-wrap">
-    <table id="resultTable">
-      <thead></thead>
-      <tbody></tbody>
-    </table>
-  </div>
-</div>
+<div class="plugin-header"><h2>文本翻译</h2></div>
+<div id="app"><div class="loading"><div class="spinner"></div><div>加载表格数据...</div></div></div>
 
 <script>
-// ========== 模拟多维表格数据 ==========
-const mockFields = [
-  { id: "fld_01", name: "商品名称", type: "文本" },
-  { id: "fld_02", name: "商品描述", type: "多行文本" },
-  { id: "fld_03", name: "备注", type: "文本" },
-  { id: "fld_04", name: "分类", type: "单选" },
-  { id: "fld_05", name: "价格", type: "数字" },
-  { id: "fld_06", name: "英文简介", type: "文本" },
-];
-
-const mockRecords = [
-  { id: "rec_01", cells: { fld_01: "无线蓝牙耳机", fld_02: "高品质降噪蓝牙耳机，支持蓝牙5.3协议，续航长达40小时，佩戴舒适。", fld_03: "热销产品，库存充足", fld_04: "电子产品", fld_05: 299, fld_06: "Wireless Bluetooth earphones with noise cancellation." } },
-  { id: "rec_02", cells: { fld_01: "机械键盘", fld_02: "全键热插拔机械键盘，Cherry MX 轴体，铝合金机身，RGB 背光可编程。", fld_03: "新品上架", fld_04: "电子产品", fld_05: 599, fld_06: "Mechanical keyboard with hot-swappable Cherry MX switches." } },
-  { id: "rec_03", cells: { fld_01: "办公椅", fld_02: "人体工学设计办公椅，可调节腰靠和头枕，透气网布材质，适合长时间办公使用。", fld_03: "办公必备", fld_04: "家具", fld_05: 1299, fld_06: "Ergonomic office chair with adjustable lumbar support and headrest." } },
-  { id: "rec_04", cells: { fld_01: "保温杯", fld_02: "316不锈钢真空保温杯，24小时长效保温，500ml容量，防漏设计。", fld_03: "日常热销", fld_04: "日用品", fld_05: 89, fld_06: "316 stainless steel vacuum insulated bottle, 500ml." } },
-  { id: "rec_05", cells: { fld_01: "充电宝", fld_02: "20000mAh大容量移动电源，支持65W快充，可同时充三台设备，带数显屏幕。", fld_03: "出游必备", fld_04: "电子产品", fld_05: 199, fld_06: "20000mAh power bank with 65W fast charging and digital display." } },
-];
-
-// ========== 模拟翻译（演示用） ==========
-const mockTranslations = {
-  en: {
-    "无线蓝牙耳机": "Wireless Bluetooth Earbuds",
-    "高品质降噪蓝牙耳机，支持蓝牙5.3协议，续航长达40小时，佩戴舒适。": "High-quality noise-canceling Bluetooth earbuds, supporting Bluetooth 5.3 protocol, up to 40 hours of battery life, comfortable to wear.",
-    "热销产品，库存充足": "Best-selling product, ample stock available.",
-    "机械键盘": "Mechanical Keyboard",
-    "全键热插拔机械键盘，Cherry MX 轴体，铝合金机身，RGB 背光可编程。": "Full-key hot-swappable mechanical keyboard with Cherry MX switches, aluminum alloy body, programmable RGB backlight.",
-    "新品上架": "New arrival.",
-    "办公椅": "Office Chair",
-    "人体工学设计办公椅，可调节腰靠和头枕，透气网布材质，适合长时间办公使用。": "Ergonomically designed office chair with adjustable lumbar support and headrest, breathable mesh material, suitable for long working hours.",
-    "办公必备": "Office essential.",
-    "保温杯": "Thermos Cup",
-    "316不锈钢真空保温杯，24小时长效保温，500ml容量，防漏设计。": "316 stainless steel vacuum insulated cup, 24-hour heat retention, 500ml capacity, leak-proof design.",
-    "日常热销": "Daily best-seller.",
-    "充电宝": "Power Bank",
-    "20000mAh大容量移动电源，支持65W快充，可同时充三台设备，带数显屏幕。": "20000mAh high-capacity power bank, supports 65W fast charging, can charge three devices simultaneously, with digital display.",
-    "出游必备": "Travel essential.",
-  },
-  ja: {
-    "无线蓝牙耳机": "ワイヤレスBluetoothイヤホン",
-    "高品质降噪蓝牙耳机，支持蓝牙5.3协议，续航长达40小时，佩戴舒适。": "高品質ノイズキャンセリングBluetoothイヤホン、Bluetooth 5.3対応、最大40時間持続、快適な装着感。",
-    "热销产品，库存充足": "人気商品、在庫十分。",
-    "机械键盘": "メカニカルキーボード",
-    "全键热插拔机械键盘，Cherry MX 轴体，铝合金机身，RGB 背光可编程。": "全キーホットスワップ対応メカニカルキーボード、Cherry MXスイッチ、アルミ合金ボディ、RGBバックライトプログラム可能。",
-    "新品上架": "新着商品。",
-    "办公椅": "オフィスチェア",
-    "人体工学设计办公椅，可调节腰靠和头枕，透气网布材质，适合长时间办公使用。": "人間工学設計のオフィスチェア、調節可能なランバーサポートとヘッドレスト、通気性メッシュ素材、長時間のオフィスワークに最適。",
-    "办公必备": "オフィス必需品。",
-    "保温杯": "保温ボトル",
-    "316不锈钢真空保温杯，24小时长效保温，500ml容量，防漏设计。": "316ステンレス真空保温ボトル、24時間保温持続、500ml容量、漏れ防止設計。",
-    "日常热销": "日常の人気商品。",
-    "充电宝": "モバイルバッテリー",
-    "20000mAh大容量移动电源，支持65W快充，可同时充三台设备，带数显屏幕。": "20000mAh大容量モバイルバッテリー、65W急速充電対応、3台同時充電可能、デジタルディスプレイ付き。",
-    "出游必备": "旅行必需品。",
-  },
-  ko: {
-    "无线蓝牙耳机": "무선 블루투스 이어폰",
-    "高品质降噪蓝牙耳机，支持蓝牙5.3协议，续航长达40小时，佩戴舒适。": "고품질 노이즈 캔슬링 블루투스 이어폰, 블루투스 5.3 지원, 최대 40시간 배터리, 편안한 착용감.",
-    "热销产品，库存充足": "인기 상품, 재고 충분.",
-    "机械键盘": "기계식 키보드",
-    "全键热插拔机械键盘，Cherry MX 轴体，铝合金机身，RGB 背光可编程。": "전키 핫스왑 기계식 키보드, Cherry MX 스위치, 알루미늄 합금 바디, RGB 백라이트 프로그래밍 가능.",
-    "新品上架": "신상품 입고.",
-    "办公椅": "사무용 의자",
-    "人体工学设计办公椅，可调节腰靠和头枕，透气网布材质，适合长时间办公使用。": "인체공학적 디자인의 사무용 의자, 조절 가능한 허리 지지대와 헤드레스트, 통기성 메쉬 소재, 장시간 사무 작업에 적합.",
-    "办公必备": "사무실 필수품.",
-    "保温杯": "보온병",
-    "316不锈钢真空保温杯，24小时长效保温，500ml容量，防漏设计。": "316 스테인리스 진공 보온병, 24시간 보온 유지, 500ml 용량, 누수 방지 설계.",
-    "日常热销": "일상 인기 상품.",
-    "充电宝": "보조배터리",
-    "20000mAh大容量移动电源，支持65W快充，可同时充三台设备，带数显屏幕。": "20000mAh 대용량 보조배터리, 65W 고속 충전 지원, 3대 동시 충전 가능, 디지털 디스플레이 탑재.",
-    "出游必备": "여행 필수품.",
-  },
-  fr: {
-    "无线蓝牙耳机": "Écouteurs Bluetooth sans fil",
-    "高品质降噪蓝牙耳机，支持蓝牙5.3协议，续航长达40小时，佩戴舒适。": "Écouteurs Bluetooth à réduction de bruit de haute qualité, compatibles Bluetooth 5.3, autonomie jusqu'à 40 heures, confortables à porter.",
-    "热销产品，库存充足": "Produit très demandé, stock suffisant.",
-    "机械键盘": "Clavier mécanique",
-    "全键热插拔机械键盘，Cherry MX 轴体，铝合金机身，RGB 背光可编程。": "Clavier mécanique hot-swap complet, switches Cherry MX, corps en alliage d'aluminium, rétroéclairage RGB programmable.",
-    "新品上架": "Nouveau produit en ligne.",
-    "办公椅": "Chaise de bureau",
-    "人体工学设计办公椅，可调节腰靠和头枕，透气网布材质，适合长时间办公使用。": "Chaise de bureau ergonomique avec support lombaire et appui-tête réglables, matériau en maille respirante, idéale pour de longues heures de travail.",
-    "办公必备": "Indispensable au bureau.",
-    "保温杯": "Bouteille isotherme",
-    "316不锈钢真空保温杯，24小时长效保温，500ml容量，防漏设计。": "Bouteille isotherme en acier inoxydable 316, conservation de la chaleur 24h, capacité 500ml, design anti-fuite.",
-    "日常热销": "Best-seller quotidien.",
-    "充电宝": "Batterie externe",
-    "20000mAh大容量移动电源，支持65W快充，可同时充三台设备，带数显屏幕。": "Batterie externe haute capacité 20000mAh, charge rapide 65W, charge 3 appareils simultanément, écran numérique.",
-    "出游必备": "Indispensable en voyage.",
-  },
-};
-
-// ========== 状态管理 ==========
 const state = {
-  selectedFields: [],
-  targetLang: "en",
+  bitable: null,
+  table: null,
+  fields: [],        // 全量字段
+  textFields: [],    // 可翻译的文本字段
+  records: [],
+  selectedSourceIds: [],  // 选中的源字段
+  targetFieldId: '',      // 写入目标字段
+  targetLang: 'en',
   autoUpdate: false,
-  translationResults: [],
+  translating: false,
 };
 
-// ========== UI 渲染 ==========
-function renderFieldList() {
-  const container = document.getElementById("fieldList");
-  const textFields = mockFields.filter(f => f.type === "文本" || f.type === "多行文本");
+const langOptions = [
+  { value: 'en', label: 'English（英文）' },
+  { value: 'zh', label: '简体中文' },
+  { value: 'ja', label: '日本語（日文）' },
+  { value: 'ko', label: '한국어（韩文）' },
+  { value: 'fr', label: 'Français（法文）' },
+  { value: 'de', label: 'Deutsch（德文）' },
+  { value: 'es', label: 'Español（西班牙文）' },
+  { value: 'ru', label: 'Русский（俄文）' },
+  { value: 'pt', label: 'Português（葡萄牙文）' },
+  { value: 'ar', label: 'العربية（阿拉伯文）' },
+];
 
-  container.innerHTML = textFields.map(f => {
-    const checked = state.selectedFields.includes(f.id);
-    return `
-      <div class="field-item ${checked ? "selected" : ""}" data-field-id="${f.id}">
-        <input type="checkbox" ${checked ? "checked" : ""}>
-        <span class="field-name">${f.name}</span>
-        <span class="field-type">${f.type}</span>
-      </div>
-    `;
-  }).join("");
-
-  // 绑定点击事件
-  container.querySelectorAll(".field-item").forEach(item => {
-    item.addEventListener("click", (e) => {
-      if (e.target.tagName === "INPUT") return;
-      const cb = item.querySelector("input");
-      cb.checked = !cb.checked;
-      cb.dispatchEvent(new Event("change"));
-    });
-    item.querySelector("input").addEventListener("change", (e) => {
-      e.stopPropagation();
-      const fid = item.dataset.fieldId;
-      if (e.target.checked) {
-        if (!state.selectedFields.includes(fid)) state.selectedFields.push(fid);
-      } else {
-        state.selectedFields = state.selectedFields.filter(id => id !== fid);
-      }
-      item.classList.toggle("selected", e.target.checked);
-      updateButtonState();
-    });
-  });
+function toast(msg, type) {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2000);
 }
 
-function updateButtonState() {
-  const btn = document.getElementById("btnTranslate");
-  btn.disabled = state.selectedFields.length === 0;
-}
+// ========== 加载 ==========
+async function loadTableData() {
+  try {
+    state.bitable = window.bitable;
+    if (!state.bitable?.base) throw new Error('飞书环境未就绪');
 
-// ========== 翻译逻辑 ==========
-function performTranslation() {
-  if (state.selectedFields.length === 0) return;
+    state.table = await state.bitable.base.getActiveTable();
+    const allFields = await state.table.getFieldMetaList();
+    state.fields = allFields;
+    state.textFields = allFields.filter(f => f.type === 1 || f.type === 2); // 文本/多行文本
 
-  const langTranslations = mockTranslations[state.targetLang] || {};
-  const results = [];
+    if (state.textFields.length === 0) {
+      showEmpty('当前表格没有文本类型字段');
+      return;
+    }
 
-  mockRecords.forEach(record => {
-    const rowResult = { recordId: record.id, translations: [] };
-    state.selectedFields.forEach(fid => {
-      const fieldName = mockFields.find(f => f.id === fid)?.name || fid;
-      const original = record.cells[fid];
-      if (original === undefined || original === null) return;
-      const text = String(original);
-      const translated = langTranslations[text] || `[${text}] → (需接真实API翻译)`;
-      rowResult.translations.push({ fieldName, original: text, translated });
-    });
-    if (rowResult.translations.length > 0) results.push(rowResult);
-  });
+    const idList = await state.table.getRecordIdList();
+    if (idList.length === 0) {
+      showEmpty('当前表格没有数据');
+      return;
+    }
 
-  state.translationResults = results;
-  renderResults();
-}
-
-function renderResults() {
-  const section = document.getElementById("resultSection");
-  const tbody = document.getElementById("resultTable").querySelector("tbody");
-  const thead = document.getElementById("resultTable").querySelector("thead");
-  const countEl = document.getElementById("resultCount");
-
-  if (state.translationResults.length === 0) {
-    section.style.display = "none";
-    return;
+    state.records = await state.table.getRecordByIdList(idList.slice(0, 50));
+    renderUI();
+  } catch (err) {
+    showEmpty('加载失败：' + err.message);
   }
+}
 
-  section.style.display = "block";
-  const fieldNames = state.selectedFields.map(fid => mockFields.find(f => f.id === fid)?.name || fid);
-  let totalCells = 0;
+function showEmpty(msg) {
+  document.getElementById('app').innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-tertiary);">${escapeHtml(msg)}</div>`;
+}
 
-  // 表头
-  thead.innerHTML = `
-    <tr>
-      <th>#</th>
-      ${fieldNames.map(fn => `<th>${fn}（原文）</th><th>${fn}（译文）</th>`).join("")}
-    </tr>
+// ========== UI ==========
+function renderUI() {
+  document.getElementById('app').innerHTML = `
+    <div class="config-section">
+      <div class="field-group">
+        <label>1. 选择需要翻译的字段（多选）</label>
+        <div class="field-list" id="sourceFieldList"></div>
+      </div>
+
+      <div class="field-group">
+        <label>2. 翻译结果写入字段</label>
+        <select id="targetField">
+          <option value="">-- 选择目标字段 --</option>
+          ${state.fields.filter(f => f.type === 1 || f.type === 2).map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label>3. 翻译目标语言</label>
+        <select id="targetLang">
+          ${langOptions.map(l => `<option value="${l.value}" ${state.targetLang === l.value ? 'selected' : ''}>${l.label}</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="field-group">
+        <div class="switch-row">
+          <span class="switch-label">4. 是否自动更新</span>
+          <label class="switch">
+            <input type="checkbox" id="autoUpdate" ${state.autoUpdate ? 'checked' : ''}>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="btnTranslate" disabled>执行翻译</button>
+      <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="result-section" id="resultSection" style="display:none;">
+      <div class="result-header"><span class="result-count" id="resultCount"></span></div>
+      <div class="result-table-wrap">
+        <table id="resultTable"><thead></thead><tbody></tbody></table>
+      </div>
+    </div>
   `;
 
-  // 表体
-  tbody.innerHTML = state.translationResults.map((row, idx) => {
-    let cells = "";
-    row.translations.forEach(t => {
-      cells += `<td class="col-original">${escapeHtml(t.original)}</td>`;
-      cells += `<td><span class="col-translated">${escapeHtml(t.translated)}</span></td>`;
-      totalCells++;
-    });
-    return `<tr><td>${idx + 1}</td>${cells}</tr>`;
-  }).join("");
-
-  countEl.textContent = `共 ${state.translationResults.length} 条记录，${totalCells} 个单元格`;
+  renderSourceFieldList();
+  bindEvents();
 }
 
-function escapeHtml(text) {
-  const div = document.createElement("div");
-  div.textContent = text;
+function renderSourceFieldList() {
+  const c = document.getElementById('sourceFieldList');
+  c.innerHTML = state.textFields.map(f => {
+    const chk = state.selectedSourceIds.includes(f.id);
+    return `<div class="field-item${chk ? ' selected' : ''}" data-id="${f.id}">
+      <input type="checkbox" ${chk ? 'checked' : ''}>
+      <span class="field-name">${escapeHtml(f.name)}</span>
+    </div>`;
+  }).join('');
+
+  c.querySelectorAll('.field-item').forEach(item => {
+    item.addEventListener('click', e => {
+      if (e.target.tagName === 'INPUT') return;
+      const cb = item.querySelector('input');
+      cb.checked = !cb.checked;
+      cb.dispatchEvent(new Event('change'));
+    });
+    item.querySelector('input').addEventListener('change', e => {
+      e.stopPropagation();
+      const fid = item.dataset.id;
+      if (e.target.checked) {
+        if (!state.selectedSourceIds.includes(fid)) state.selectedSourceIds.push(fid);
+      } else {
+        state.selectedSourceIds = state.selectedSourceIds.filter(id => id !== fid);
+      }
+      item.classList.toggle('selected', e.target.checked);
+      updateBtn();
+    });
+  });
+}
+
+function updateBtn() {
+  const tf = document.getElementById('targetField');
+  const btn = document.getElementById('btnTranslate');
+  btn.disabled = state.selectedSourceIds.length === 0 || !tf?.value;
+}
+
+function bindEvents() {
+  const tf = document.getElementById('targetField');
+  tf.addEventListener('change', e => {
+    state.targetFieldId = e.target.value;
+    updateBtn();
+  });
+  document.getElementById('targetLang').addEventListener('change', e => state.targetLang = e.target.value);
+  document.getElementById('autoUpdate').addEventListener('change', e => state.autoUpdate = e.target.checked);
+  document.getElementById('btnTranslate').addEventListener('click', startTranslation);
+}
+
+// ========== 翻译执行 ==========
+async function startTranslation() {
+  if (state.translating || state.selectedSourceIds.length === 0 || !state.targetFieldId) return;
+  state.translating = true;
+
+  const btn = document.getElementById('btnTranslate');
+  btn.disabled = true;
+  btn.textContent = '翻译中...';
+  const pb = document.getElementById('progressBar');
+  const pf = document.getElementById('progressFill');
+  pb.style.display = 'block';
+  pf.style.width = '0%';
+
+  const selected = state.textFields.filter(f => state.selectedSourceIds.includes(f.id));
+  const targetFieldObj = state.fields.find(f => f.id === state.targetFieldId);
+  const total = state.records.length * selected.length;
+  let done = 0;
+
+  renderResultTable(selected, targetFieldObj);
+
+  for (const record of state.records) {
+    for (const field of selected) {
+      const text = record.fields[field.id];
+      if (!text) { done++; pf.style.width = Math.round(done/total*100)+'%'; continue; }
+
+      try {
+        const translated = await translateText(String(text), state.targetLang);
+        // 写入目标字段
+        await state.table.setRecord(record.id, { [state.targetFieldId]: translated });
+        updateCell(record.id, field.id, translated, 'done');
+      } catch (err) {
+        updateCell(record.id, field.id, '失败', 'fail');
+      }
+      done++;
+      pf.style.width = Math.round(done/total*100)+'%';
+    }
+  }
+
+  btn.textContent = '执行翻译';
+  state.translating = false;
+  updateBtn();
+  toast(`翻译完成，已写入 ${escapeHtml(targetFieldObj?.name || '目标字段')}`, 'success');
+}
+
+function renderResultTable(selected, targetFieldObj) {
+  const sec = document.getElementById('resultSection');
+  sec.style.display = 'block';
+  document.getElementById('resultCount').textContent = `共 ${state.records.length} 条 · 写入「${escapeHtml(targetFieldObj?.name || '目标字段')}」`;
+
+  const th = document.getElementById('resultTable').querySelector('thead');
+  const tb = document.getElementById('resultTable').querySelector('tbody');
+  th.innerHTML = `<tr><th>#</th>${selected.map(f => `<th>${escapeHtml(f.name)}（原文）</th><th>${escapeHtml(f.name)}（译文）</th>`).join('')}</tr>`;
+  tb.innerHTML = state.records.map((r, i) => {
+    let cells = '';
+    selected.forEach(f => {
+      cells += `<td>${escapeHtml(String(r.fields[f.id] || ''))}</td>`;
+      cells += `<td id="cell_${r.id}_${f.id}" style="color:var(--text-tertiary);">—</td>`;
+    });
+    return `<tr><td>${i + 1}</td>${cells}</tr>`;
+  }).join('');
+}
+
+function updateCell(rid, fid, val, status) {
+  const el = document.getElementById(`cell_${rid}_${fid}`);
+  if (el) el.innerHTML = status === 'done' ? `<span class="cell-done">${escapeHtml(val)}</span>` : `<span class="cell-fail">${escapeHtml(val)}</span>`;
+}
+
+// ========== 翻译 API（接入真实 API 时替换此函数） ==========
+async function translateText(text, targetLang) {
+  await new Promise(r => setTimeout(r, 300));
+  // 模拟翻译：追加语言标记 + 原文字符反转
+  const prefix = { en: '[EN] ', ja: '[JP] ', ko: '[KR] ', fr: '[FR] ', de: '[DE] ', es: '[ES] ', ru: '[RU] ', pt: '[PT] ', ar: '[AR] ', zh: '「' }[targetLang] || '';
+  const suffix = targetLang === 'zh' ? '」' : '';
+  return prefix + text + suffix;
+}
+
+function escapeHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s;
   return div.innerHTML;
 }
 
-function showToast(message, type) {
-  const toast = document.createElement("div");
-  toast.className = `toast toast-${type}`;
-  toast.textContent = message;
-  document.body.appendChild(toast);
-  setTimeout(() => toast.remove(), 2000);
-}
-
-// ========== 事件绑定 ==========
-document.getElementById("targetLang").addEventListener("change", (e) => {
-  state.targetLang = e.target.value;
-});
-
-document.getElementById("autoUpdate").addEventListener("change", (e) => {
-  state.autoUpdate = e.target.checked;
-  if (e.target.checked) {
-    showToast("自动更新已开启", "success");
-  }
-});
-
-document.getElementById("btnTranslate").addEventListener("click", () => {
-  if (state.selectedFields.length === 0) {
-    showToast("请至少选择一个翻译字段", "error");
-    return;
-  }
-  performTranslation();
-  showToast("翻译完成", "success");
-});
-
-// ========== 初始化 ==========
-renderFieldList();
-updateButtonState();
+loadTableData();
 </script>
-
 </body>
 </html>
